@@ -1,10 +1,10 @@
 'use server';
 
 import { ApplicationCondensed } from '@/app/_types/application';
-import {
+/*import {
   getApplicationsByStatuses,
   getApplicationsForRsvpReminder,
-} from '../getFilteredApplications';
+} from '../getFilteredApplications';*/
 import { sendHubConfirmationEmail } from './sendHubConfirmationEmail';
 
 // Main
@@ -37,11 +37,11 @@ export async function prepareNodemailerInvites(
     const releaseIds = options?.releaseIds as string;
 
     // RSVP Reminders REQUIRE the slug
-    if (targetStatus === 'rsvp_reminder' && !rsvpSlug) {
+    /*if (targetStatus === 'rsvp_reminder' && !rsvpSlug) {
       throw new Error(
         'An RSVP List Slug is required for rsvp_reminder status.'
       );
-    }
+    }*/
 
     // Accepted statuses REQUIRE release ids and a slug to fetch one
     if (isAccepted && (!releaseIds || !rsvpSlug)) {
@@ -50,11 +50,11 @@ export async function prepareNodemailerInvites(
       );
     }
 
-    if (targetStatus === 'rsvp_reminder') {
+    /*if (targetStatus === 'rsvp_reminder') {
       dbApplicants = await getApplicationsForRsvpReminder(rsvpSlug);
     } else {
       dbApplicants = await getApplicationsByStatuses(targetStatus);
-    }
+    }*/
 
     if (options?.applicantIds !== undefined) {
       const applicantIds = new Set(options.applicantIds);
