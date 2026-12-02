@@ -20,37 +20,19 @@ jest.mock('@utils/tito/bulkCreateInvitations', () => ({
   default: jest.fn(),
 }));
 
-/*jest.mock('@utils/mailchimp/prepareMailchimp', () => ({
-  prepareMailchimpInvites: jest.fn(),
-}));*/
-
 jest.mock('@utils/nodemailer/prepareNodemailer', () => ({
   prepareNodemailerInvites: jest.fn(),
 }));
 
-/*jest.mock('@actions/mailchimp/updateMailchimp', () => ({
-  updateMailchimp: jest.fn(),
-}));
-
-jest.mock('../app/(pages)/admin/_hooks/useMailchimp', () => ({
-  useMailchimp: jest.fn(),
-}));*/
-
 import getRsvpLists from '@utils/tito/getRsvpLists';
 import getReleases from '@utils/tito/getReleases';
 import bulkCreateInvitations from '@utils/tito/bulkCreateInvitations';
-//import { prepareMailchimpInvites } from '@utils/mailchimp/prepareMailchimp';
 import { prepareNodemailerInvites } from '@utils/nodemailer/prepareNodemailer';
-//import { updateMailchimp } from '@actions/mailchimp/updateMailchimp';
-//import { useMailchimp } from '../app/(pages)/admin/_hooks/useMailchimp';
 
 const mockedGetRsvpLists = getRsvpLists as jest.Mock;
 const mockedGetReleases = getReleases as jest.Mock;
 const mockedBulkCreateInvitations = bulkCreateInvitations as jest.Mock;
-//const mockedPrepareMailchimpInvites = prepareMailchimpInvites as jest.Mock;
 const mockedPrepareNodemailerInvites = prepareNodemailerInvites as jest.Mock;
-//const mockedUpdateMailchimp = updateMailchimp as jest.Mock;
-//const mockedUseMailchimp = useMailchimp as jest.Mock;
 
 const baseApps: Application[] = [
   {
@@ -87,17 +69,6 @@ function setupMocks() {
     body: [{ id: 'release-1', slug: 'release-1', title: 'Release 1' }],
     error: null,
   });
-
-  /*mockedUseMailchimp.mockReturnValue({
-    mailchimp: { batchNumber: 3 },
-    refresh: jest.fn(),
-  });
-
-  mockedUpdateMailchimp.mockResolvedValue({
-    ok: true,
-    body: null,
-    error: null,
-  });*/
 
 }
 
@@ -156,23 +127,6 @@ test('processes all applicants and passes Tito map to Nodemailer', async () => {
 
   await user.click(screen.getByRole('button', { name: /process all/i }));
 
-  /*await waitFor(() =>
-    expect(mockedPrepareMailchimpInvites).toHaveBeenCalledWith(
-      'tentatively_accepted',
-      expect.anything()
-    )
-  );
-
-  const acceptedCall = mockedPrepareMailchimpInvites.mock.calls.find(
-    (c: any[]) => c[0] === 'tentatively_accepted'
-  );
-  expect(acceptedCall).toBeDefined();
-  for (const [status, options] of mockedPrepareMailchimpInvites.mock.calls) {
-    expect(options.applicantIds).toEqual(
-      baseApps.filter((app) => app.status === status).map((app) => app._id)
-    );
-  }*/
-
     await waitFor(() =>
     expect(mockedPrepareNodemailerInvites).toHaveBeenCalledWith(
       'tentatively_accepted',
@@ -209,66 +163,16 @@ test('processes all applicants and passes Tito map to Nodemailer', async () => {
     'accepted',
     'tentative',
     expect.objectContaining({"wasWaitlisted": false}),
-    //expect.objectContaining({ batchNumber: 3 })  // !!!!!!!wrong return value "2", "waitlisted", "tentative", {"refreshPhase": "unseen", "wasWaitlisted": true} vs that
   );
+
   expect(onFinalizeStatus).toHaveBeenCalledWith(
     '2',
     'waitlisted',
     'tentative',
     expect.objectContaining({"wasWaitlisted": true}),
-    //expect.objectContaining({ batchNumber: 3 })
   );
 
-  /*expect(mockedUpdateMailchimp).toHaveBeenCalledWith(
-    expect.objectContaining({ batchNumber: 1 })
-  );*/
 });
-
-/*test('increments batch number when N failures occur', async () => {
-  mockedPrepareNodemailerInvites.mockImplementation(async (status: string) => {
-    if (status === 'tentatively_accepted') {
-      return {
-        ok: true,
-        ids: ['1'],
-        error: '1 FAILED:\n[grace@example.com]: Bad Request',
-      };
-    }
-    return { ok: true, ids: [], error: null };
-  });
-
-  const onFinalizeStatus = jest.fn();
-  const user = userEvent.setup();
-  render(
-    <FinalizeButton apps={baseApps} onFinalizeStatus={onFinalizeStatus} />
-  );
-
-  await user.click(screen.getByRole('button', { name: /finalize/i }));
-  await waitFor(() => expect(mockedGetRsvpLists).toHaveBeenCalled());
-
-  const releaseCheckbox = await screen.findByRole('checkbox');
-  await user.click(releaseCheckbox);
-
-  await user.click(screen.getByRole('button', { name: /process all/i }));
-
-  await waitFor(() => expect(mockedPrepareNodemailerInvites).toHaveBeenCalled());
-
-  expect(onFinalizeStatus).toHaveBeenCalledWith(
-    '1',
-    'accepted',
-    'tentative',
-    expect.any(Object)
-  );
-  expect(onFinalizeStatus).not.toHaveBeenCalledWith(
-    '2',
-    'waitlisted',
-    'tentative',
-    expect.any(Object)
-  );
-
-  /*expect(mockedUpdateMailchimp).toHaveBeenCalledWith(
-    expect.objectContaining({ batchNumber: 1 })
-  );
-});*/
 
 test('continues Nodemailer processing when Tito creation has failures', async () => {
   mockedBulkCreateInvitations.mockResolvedValue({
@@ -371,7 +275,7 @@ test('defense-in-depth blocks status update for unverified applicant', async () 
     errors: [],
   });
 
-  // Mailchimp erroneously returns BOTH IDs as successful
+  // Nodmailer erroneously returns BOTH IDs as successful
   mockedPrepareNodemailerInvites.mockImplementation(async (status: string) => {
     if (status === 'tentatively_accepted') {
       return { ok: true, ids: ['1', '3'], error: null };
