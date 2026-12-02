@@ -22,7 +22,6 @@ type OnFinalizeStatusFn = (
   options?: {
     wasWaitlisted?: boolean;
     refreshPhase?: 'processed' | 'unseen';
-    batchNumber?: number;
   }
 ) => Promise<void> | void;
 
